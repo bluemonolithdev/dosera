@@ -43,6 +43,7 @@ Thumbs.db
 node_modules/
 .next/
 out/
+frontend/.env.local
 
 # Logs
 *.log

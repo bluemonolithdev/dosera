@@ -17,38 +17,58 @@ Dosera transforms passive video learning into an engaging, interactive experienc
 
 ## Quick Start
 
-### Option 1: Docker (recommended)
+### Option 1: Docker Compose (recommended — full stack)
 
 ```bash
-# Clone and configure
-cp .env.example .env
+# Clone the repo
+git clone https://github.com/bluemonolithdev/dosera.git
+cd dosera
 
-# Start all services
+# Start everything (Postgres, Redis, Django, Next.js, Celery)
 docker compose up --build
 
-# In another terminal:
-docker compose exec web python manage.py migrate
-docker compose exec web python manage.py seed_data
-docker compose exec web python manage.py createsuperuser
+# In another terminal — run migrations and seed data:
+docker compose exec backend python manage.py migrate
+docker compose exec backend python manage.py seed_data
+docker compose exec backend python manage.py createsuperuser
 ```
 
-### Option 2: Local Development (SQLite)
+Visit:
+- **Frontend:** http://localhost:3000
+- **API:** http://localhost:8000/api/v1/
+- **Admin:** http://localhost:8000/admin/
+- **Swagger Docs:** http://localhost:8000/api/docs/
 
+### Option 2: Local Development (no Docker)
+
+**Backend (SQLite):**
 ```bash
 cd backend
 python -m venv venv
 source venv/bin/activate  # or venv\Scripts\activate on Windows
 pip install -r requirements.txt
-
 python manage.py migrate
 python manage.py seed_data
 python manage.py runserver
 ```
 
-Visit:
-- API: http://localhost:8000/api/v1/
-- Admin: http://localhost:8000/admin/
-- Swagger Docs: http://localhost:8000/api/docs/
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### Docker Compose Services
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `frontend` | 3000 | Next.js dev server with hot reload |
+| `backend` | 8000 | Django REST API + Admin |
+| `db` | 5432 | PostgreSQL 16 |
+| `redis` | 6379 | Cache + Celery broker |
+| `celery` | — | Async task worker |
+| `celery-beat` | — | Scheduled task runner |
 
 ## API Endpoints
 
@@ -129,20 +149,42 @@ Visit:
 
 ```
 dosera/
-├── backend/
-│   ├── dosera/              # Project config & settings
-│   │   ├── settings/        # base, development, production
-│   │   ├── urls.py          # Root URL config
-│   │   └── celery.py        # Celery configuration
+├── backend/                   # Django REST API
+│   ├── Dockerfile
+│   ├── dosera/                # Project config & settings
+│   │   ├── settings/          # base, development, production
+│   │   ├── urls.py            # Root URL config
+│   │   └── celery.py          # Celery configuration
 │   ├── apps/
-│   │   ├── users/           # Auth, profiles, RBAC
-│   │   ├── courses/         # Courses, sections, lessons, reviews
-│   │   ├── interactive/     # Quizzes, code challenges, pause points
-│   │   ├── progress/        # Watch progress, streaks, achievements
-│   │   ├── payments/        # Stripe subscriptions & purchases
-│   │   └── certificates/    # Completion certificates
-│   └── utils/               # Permissions, mixins, exceptions
-├── docker-compose.yml
+│   │   ├── users/             # Auth, profiles, RBAC
+│   │   ├── courses/           # Courses, sections, lessons, reviews
+│   │   ├── interactive/       # Quizzes, code challenges, pause points
+│   │   ├── progress/          # Watch progress, streaks, achievements
+│   │   ├── payments/          # Stripe subscriptions & purchases
+│   │   └── certificates/      # Completion certificates
+│   └── utils/                 # Permissions, mixins, exceptions
+├── frontend/                  # Next.js Frontend
+│   ├── Dockerfile / Dockerfile.dev
+│   ├── src/
+│   │   ├── app/               # Pages (App Router)
+│   │   │   ├── page.tsx       # Homepage
+│   │   │   ├── courses/       # Course catalog
+│   │   │   ├── course/[slug]/ # Course detail
+│   │   │   ├── learn/[slug]/  # Video player + interactive
+│   │   │   ├── dashboard/     # Student dashboard
+│   │   │   ├── login/         # Auth
+│   │   │   ├── register/
+│   │   │   ├── pricing/       # Subscription plans
+│   │   │   └── verify/[id]/   # Certificate verification
+│   │   ├── components/        # Reusable components
+│   │   │   ├── layout/        # Navbar, Footer, AuthProvider
+│   │   │   ├── course/        # CourseCard
+│   │   │   └── interactive/   # QuizOverlay, CodeOverlay, PauseOverlay
+│   │   ├── stores/            # Zustand state (auth)
+│   │   ├── lib/               # API client, utils
+│   │   └── types/             # TypeScript interfaces
+│   └── public/
+├── docker-compose.yml         # Full stack orchestration
 ├── .env.example
 └── README.md
 ```

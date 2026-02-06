@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# System dependencies
+# System dependencies (PostgreSQL client, build tools)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
@@ -18,8 +18,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # App code
 COPY . .
 
-# Collect static files
-RUN mkdir -p staticfiles static media
+# Create required dirs
+RUN mkdir -p staticfiles static media templates
 
 EXPOSE 8000
 
